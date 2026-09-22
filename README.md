@@ -51,7 +51,6 @@ Git branches are used to separate different parts of the development.
 - `main` – stable version of the project
 - `backend` – database connection and backend development
 - `game-logic` – game mechanics and calculations
-- `ui` – user interface and keyboard interaction
 - `testing` – testing and bug fixing
 
 ## Development Responsibilities
