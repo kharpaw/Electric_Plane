@@ -3,16 +3,58 @@ from database import mysql_connection
 connection = mysql_connection()
 
 
-def random_airport(airport_number=1):
+def random_airport(limit=1):
     cursor = connection.cursor(dictionary=True)
-    sql = "SELECT ident, name, latitude_deg, longitude_deg FROM airport ORDER BY RAND() LIMIT %s"
-    cursor.execute(sql, (airport_number,))
-    tulos = cursor.fetchall()  
+    sql = "SELECT airport.ident, airport.name AS airport_name, airport.iso_country, country.name AS country_name FROM airport JOIN country ON airport.iso_country = country.iso_country ORDER BY RAND() LIMIT %s;"
+    cursor.execute(sql, (limit,))
+    tulos = cursor.fetchall()
     cursor.close()
     return tulos
-    
 
-airports = random_airport(1)
 
-for k in airports:
-    print(k['name'], k['ident'])
+def player(name, start, battery, score):
+    cursor = connection.cursor(dictionary=True) # tällä pystyy luoda pelaajan ja muuttaa sen aloitus arvoja
+    sql = "INSERT INTO game (player_name, current_airport, battery, score) VALUES (%s, %s, %s, %s);"
+    cursor.execute(sql, (name, start, battery, score))
+    connection.commit()
+    cursor.close()
+
+
+def stats(player_name=None): #tällä voi hakea eri stats
+    cursor = connection.cursor(dictionary=True)
+    if player_name:
+        sql = "SELECT game.player_name, game.current_airport, country.name AS country_name, game.battery, game.score FROM game JOIN airport ON game.current_airport = airport.ident JOIN country ON airport.iso_country = country.iso_country WHERE game.player_name = %s ORDER BY game.id DESC LIMIT 1;"
+        cursor.execute(sql, (player_name,))
+    else:
+        sql = "SELECT game.player_name, game.current_airport, country.name AS country_name, game.battery, game.score FROM game JOIN airport ON game.current_airport = airport.ident JOIN country ON airport.iso_country = country.iso_country;"
+        cursor.execute(sql)
+    tulos = cursor.fetchall()
+    cursor.close()
+
+    print("\n--- PELAAJAN STATS ---")
+    if tulos:
+        for p in tulos:
+            print(f"Pelaaja: {p['player_name']} | Lentokenttä: {p['current_airport']} | Maa: {p['country_name']} | Akku: {p['battery']}% | Pisteet: {p['score']}")
+    else:
+        print("Tietoja ei löytynyt.")
+    print("----------------------\n")
+    return tulos
+
+
+
+def game_loop():
+    print("----------------")
+    print("Tervetuloa Pelaamaan")
+    print("Electric Airplane")
+    print("----------------\n              ")
+
+    Player_name = input("Syötä nimesi:")
+    start = random_airport(1)
+
+    if start:
+        kentta = start[0]
+        player(Player_name, kentta['ident'], 100, 0)
+
+        print(f"\n{Player_name} aloitti pelin kentältä {kentta['airport_name']} ({kentta['ident']}), Maa: {kentta['country_name']} ({kentta['iso_country']}).")
+
+game_loop()
