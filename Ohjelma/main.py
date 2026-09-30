@@ -21,7 +21,11 @@ def player(name, start, battery, score):
         sql = "INSERT INTO game (player_name, current_airport, battery, score) VALUES (%s, %s, %s, %s);"
         cursor.execute(sql, (name, start, battery, score))
         connection.commit()
-    cursor.close()
+        cursor.close()
+        return True
+    else:
+        cursor.close()
+        return False
 
 
 def stats(player_name=None): #tällä voi hakea eri stats
@@ -57,8 +61,15 @@ def game_loop():
 
     if start:
         kentta = start[0]
-        player(Player_name, kentta['ident'], 100, 0)
-
-        print(f"\n{Player_name} aloitti pelin kentältä {kentta['airport_name']} ({kentta['ident']}), Maa: {kentta['country_name']} ({kentta['iso_country']}).")
+        if player(Player_name, kentta['ident'], 100, 0):
+            print(f"\n{Player_name} aloitti pelin kentältä {kentta['airport_name']} ({kentta['ident']}), Maa: {kentta['country_name']} ({kentta['iso_country']}).")
+        else:
+            vaihto_ehdot = random_airport(10)
+            num = 1
+            for i in vaihto_ehdot:
+                print(f"Kenttä {i['airport_name']} ({i['ident']}), Maa{i['country_name']}: {num}")
+                num += 1
+            valinta = int(input("Minkä valitset: "))
+            valittu_kentta = vaihto_ehdot[valinta - 1]
 
 game_loop()
