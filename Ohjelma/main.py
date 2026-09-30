@@ -5,7 +5,7 @@ connection = mysql_connection()
 
 def random_airport(limit=1):
     cursor = connection.cursor(dictionary=True)
-    sql = "SELECT airport.ident, airport.name AS airport_name, airport.iso_country, country.name AS country_name FROM airport JOIN country ON airport.iso_country = country.iso_country ORDER BY RAND() LIMIT %s;"
+    sql = "SELECT airport.ident, airport.name AS airport_name, airport.iso_country, country.name AS country_name FROM airport JOIN country ON airport.iso_country = country.iso_country WHERE type LIKE '%airport%' ORDER BY RAND() LIMIT %s;"
     cursor.execute(sql, (limit,))
     tulos = cursor.fetchall()
     cursor.close()
@@ -14,9 +14,13 @@ def random_airport(limit=1):
 
 def player(name, start, battery, score):
     cursor = connection.cursor(dictionary=True) # tällä pystyy luoda pelaajan ja muuttaa sen aloitus arvoja
-    sql = "INSERT INTO game (player_name, current_airport, battery, score) VALUES (%s, %s, %s, %s);"
-    cursor.execute(sql, (name, start, battery, score))
-    connection.commit()
+    sql1 = f"select * from game where player_name = '{name}';"
+    cursor.execute(sql1)
+    tulos = cursor.fetchall()
+    if cursor.rowcount <= 0: # kattoo rivit
+        sql = "INSERT INTO game (player_name, current_airport, battery, score) VALUES (%s, %s, %s, %s);"
+        cursor.execute(sql, (name, start, battery, score))
+        connection.commit()
     cursor.close()
 
 
@@ -48,7 +52,7 @@ def game_loop():
     print("Electric Airplane")
     print("----------------\n              ")
 
-    Player_name = input("Syötä nimesi:")
+    Player_name = input("Syötä nimesi: ")
     start = random_airport(1)
 
     if start:
