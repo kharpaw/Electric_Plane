@@ -30,3 +30,6 @@ london = (51.4700, -0.4543)
 distance = geodesic(helsinki, london).kilometers
 
 print(f"{distance:.0f} km")
+
+def distance_between_airpots(airport1, airport2):
+   return geodesic(airport1, airport2).kilometers
