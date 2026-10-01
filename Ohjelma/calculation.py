@@ -1,4 +1,5 @@
 from database import mysql_connection
+from geopy.distance import geodesic
 connection = mysql_connection()
 
 
@@ -21,3 +22,11 @@ else:
     print("You can fly!")
     
 print(f"Your current battery: {current_battery:.0f}%")
+
+
+helsinki = (60.3172, 24.9633)
+london = (51.4700, -0.4543)
+
+distance = geodesic(helsinki, london).kilometers
+
+print(f"{distance:.0f} km")
