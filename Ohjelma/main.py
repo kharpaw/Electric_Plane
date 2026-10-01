@@ -91,4 +91,8 @@ def game_loop():
     else:
         print("Alotuslentokenttä ei löytynyt.")
 
+<<<<<<< HEAD
 game_loop()
+=======
+game_loop()
+>>>>>>> ecc0dae (Modify main file and add calculation file)
