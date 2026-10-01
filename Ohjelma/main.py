@@ -1,6 +1,8 @@
 from database import mysql_connection
-from calculation import distance_between_airpots
+from calculation import distance_between_airpots, calculate_battery_usage
 from current_airport import current_airport
+from update_database import update_player
+
 connection = mysql_connection()
 
 
@@ -81,19 +83,22 @@ def game_loop():
             print("Pisteet: 0")
             print("==============================\n")
         else:
-            vaihto_ehdot = random_airport(10)
-            num = 1
-            print("\nValitse lentokenttä.\n")
-            for i in vaihto_ehdot:
-                hhh = (i['latitude_deg'], i['longitude_deg'])
-                print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa{i['country_name']}: etäisyys {round(distance_between_airpots(current_airport(Player_name), hhh), 2)} km.")
-                num += 1
-            valinta = int(input("\nMinkä valitset: "))
-            valittu_kentta = vaihto_ehdot[valinta - 1]
-            print(f"\n{valittu_kentta}")
+            while True:
+                vaihto_ehdot = random_airport(10)
+                num = 1
+                print("\nValitse lentokenttä.\n")
+                for i in vaihto_ehdot:
+                    hhh = (i['latitude_deg'], i['longitude_deg'])
+                    print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa{i['country_name']}: etäisyys {round(distance_between_airpots(current_airport(Player_name), hhh), 2)} km.")
+                    num += 1
+                valinta = int(input("\nMinkä valitset: "))
+                valittu_kentta = vaihto_ehdot[valinta - 1]
+                valittu_kentta_cordinaatit = (valittu_kentta['latitude_deg'], valittu_kentta['longitude_deg'])
+                akku = calculate_battery_usage(distance_between_airpots(current_airport(Player_name), valittu_kentta_cordinaatit))
+                update_player(valittu_kentta, Player_name, akku)
 
 
     else:
         print("Alotuslentokenttä ei löytynyt.")
-while True:
-    game_loop()
+
+game_loop()
