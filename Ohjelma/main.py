@@ -6,7 +6,8 @@ connection = mysql_connection()
 def random_airport(limit=1):
     cursor = connection.cursor(dictionary=True)
     sql = """SELECT airport.ident, airport.name AS airport_name,
-    airport.iso_country, country.name AS country_name
+    airport.iso_country, country.name AS country_name,
+    latitude_deg, longitude_deg
     FROM airport JOIN country ON airport.iso_country = country.iso_country
     WHERE airport.type IN ('large_airport', 'medium_airport', 'small_airport')
     ORDER BY RAND() LIMIT %s;"""
@@ -81,18 +82,16 @@ def game_loop():
         else:
             vaihto_ehdot = random_airport(10)
             num = 1
+            print("\nValitse lentokenttä.\n")
             for i in vaihto_ehdot:
-                print(f"Kenttä {i['airport_name']} ({i['ident']}), Maa{i['country_name']}: {num}")
+                print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa{i['country_name']}: etäisyys km.")
                 num += 1
-            valinta = int(input("Minkä valitset: "))
+            valinta = int(input("\nMinkä valitset: "))
             valittu_kentta = vaihto_ehdot[valinta - 1]
+            print(f"\n{valittu_kentta}")
 
         
     else:
         print("Alotuslentokenttä ei löytynyt.")
 
-<<<<<<< HEAD
 game_loop()
-=======
-game_loop()
->>>>>>> ecc0dae (Modify main file and add calculation file)
