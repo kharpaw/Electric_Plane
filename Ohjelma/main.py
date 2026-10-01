@@ -66,7 +66,7 @@ def game_loop():
 
     if start:
         kentta = start[0]
-        if player(Player_name, kentta['ident'], 100, 0):  
+        if player(Player_name, kentta['ident'], 100, 0):
             print("\n==============================")
             print("         PELI ALKAA!")
             print("==============================")
@@ -90,7 +90,7 @@ def game_loop():
             valittu_kentta = vaihto_ehdot[valinta - 1]
             print(f"\n{valittu_kentta}")
 
-        
+
     else:
         print("Alotuslentokenttä ei löytynyt.")
 
