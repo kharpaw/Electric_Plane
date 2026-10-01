@@ -1,5 +1,6 @@
 from database import mysql_connection
 from calculation import distance_between_airpots
+from current_airport import current_airport
 connection = mysql_connection()
 
 
@@ -84,7 +85,8 @@ def game_loop():
             num = 1
             print("\nValitse lentokenttä.\n")
             for i in vaihto_ehdot:
-                print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa{i['country_name']}: etäisyys {distance_between_airpots()}  km.")
+                hhh = (i['latitude_deg'], i['longitude_deg'])
+                print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa{i['country_name']}: etäisyys {round(distance_between_airpots(current_airport(Player_name), hhh), 2)} km.")
                 num += 1
             valinta = int(input("\nMinkä valitset: "))
             valittu_kentta = vaihto_ehdot[valinta - 1]
@@ -93,5 +95,5 @@ def game_loop():
 
     else:
         print("Alotuslentokenttä ei löytynyt.")
-
-game_loop()
+while True:
+    game_loop()
