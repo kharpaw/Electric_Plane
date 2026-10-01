@@ -5,7 +5,11 @@ connection = mysql_connection()
 
 def random_airport(limit=1):
     cursor = connection.cursor(dictionary=True)
-    sql = "SELECT airport.ident, airport.name AS airport_name, airport.iso_country, country.name AS country_name FROM airport JOIN country ON airport.iso_country = country.iso_country WHERE type LIKE '%airport%' ORDER BY RAND() LIMIT %s;"
+    sql = """SELECT airport.ident, airport.name AS airport_name,
+    airport.iso_country, country.name AS country_name
+    FROM airport JOIN country ON airport.iso_country = country.iso_country
+    WHERE airport.type IN ('large_airport', 'medium_airport', 'small_airport')
+    ORDER BY RAND() LIMIT %s;"""
     cursor.execute(sql, (limit,))
     tulos = cursor.fetchall()
     cursor.close()
@@ -36,8 +40,8 @@ def stats(player_name=None): #tällä voi hakea eri stats
     else:
         sql = "SELECT game.player_name, game.current_airport, country.name AS country_name, game.battery, game.score FROM game JOIN airport ON game.current_airport = airport.ident JOIN country ON airport.iso_country = country.iso_country;"
         cursor.execute(sql)
-    tulos = cursor.fetchall()
-    cursor.close()
+        tulos = cursor.fetchall()
+        cursor.close()
 
     print("\n--- PELAAJAN STATS ---")
     if tulos:
@@ -45,8 +49,8 @@ def stats(player_name=None): #tällä voi hakea eri stats
             print(f"Pelaaja: {p['player_name']} | Lentokenttä: {p['current_airport']} | Maa: {p['country_name']} | Akku: {p['battery']}% | Pisteet: {p['score']}")
     else:
         print("Tietoja ei löytynyt.")
-    print("----------------------\n")
-    return tulos
+        print("----------------------\n")
+        return tulos
 
 
 
@@ -61,8 +65,19 @@ def game_loop():
 
     if start:
         kentta = start[0]
-        if player(Player_name, kentta['ident'], 100, 0):
-            print(f"\n{Player_name} aloitti pelin kentältä {kentta['airport_name']} ({kentta['ident']}), Maa: {kentta['country_name']} ({kentta['iso_country']}).")
+        if player(Player_name, kentta['ident'], 100, 0):  
+            print("\n==============================")
+            print("         PELI ALKAA!")
+            print("==============================")
+            print(f"Pelaaja: {Player_name}")
+            print()
+            print(f"Aloituslentokenttä: {kentta['airport_name']}")
+            print(f"Tunnus: {kentta['ident']}")
+            print(f"Maa: {kentta['country_name']} ({kentta['iso_country']})")
+            print()
+            print("Akku: 100%")
+            print("Pisteet: 0")
+            print("==============================\n")
         else:
             vaihto_ehdot = random_airport(10)
             num = 1
@@ -71,5 +86,9 @@ def game_loop():
                 num += 1
             valinta = int(input("Minkä valitset: "))
             valittu_kentta = vaihto_ehdot[valinta - 1]
+
+        
+    else:
+        print("Alotuslentokenttä ei löytynyt.")
 
 game_loop()
