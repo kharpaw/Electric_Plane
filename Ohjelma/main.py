@@ -31,10 +31,9 @@ def player(name, start, battery, score):
         # Save starting airports to ports
         game_id = cursor.lastrowid
         sql_port = """
-        INSERT INTO ports
-        game_id, airport_ident, visited)
-        VALUES (%s, %s, %s)
-       """
+            INSERT INTO ports (game_id, airport_ident, visited)
+            VALUES (%s, %s, %s)
+            """
         cursor.execute(sql_port,(game_id, start, 1))
         connection.commit()
         cursor.close()
