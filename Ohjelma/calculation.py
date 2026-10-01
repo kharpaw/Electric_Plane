@@ -16,7 +16,7 @@ print(f"Battery used: {battery_used:.0f}%")
 
 
 if battery < battery_used:
-    print("Not enough battery!")
+    print("Not enough batter!")
 else:
     print("You can fly!")
     
