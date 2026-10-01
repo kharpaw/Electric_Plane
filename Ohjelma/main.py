@@ -28,6 +28,14 @@ def player(name, start, battery, score):
     if cursor.rowcount <= 0: # kattoo rivit
         sql = "INSERT INTO game (player_name, current_airport, battery, score) VALUES (%s, %s, %s, %s);"
         cursor.execute(sql, (name, start, battery, score))
+        # Save starting airports to ports
+        game_id = cursor.lastrowid
+        sql_port = """
+        INSERT INTO ports
+        game_id, airport_ident, visited)
+        VALUES (%s, %s, %s)
+       """
+        cursor.execute(sql_port,(game_id, start, 1))
         connection.commit()
         cursor.close()
         return True
