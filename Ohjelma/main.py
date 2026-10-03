@@ -1,10 +1,10 @@
 from database import mysql_connection
-from calculation import distance_between_airpots, calculate_battery_usage
+from calculation import distance_between_airpots, calculate_battery_usage, can_fly
 from current_airport import current_airport
 from update_database import update_player
 
 connection = mysql_connection()
-
+connection.autocommit = True 
 
 def random_airport(limit=1):
     cursor = connection.cursor(dictionary=True)
@@ -41,7 +41,13 @@ def player(name, start, battery, score):
     else:
         cursor.close()
         return False
-
+def get_battery(player_name): # tämä näyttää pelaajan akun
+    cursor = connection.cursor(dictionary=True)
+    sql = "SELECT battery FROM game WHERE player_name = %s ORDER BY id DESC LIMIT 1;"
+    cursor.execute(sql, (player_name,))
+    tulos = cursor.fetchone()
+    cursor.close()
+    return tulos['battery']
 
 def stats(player_name=None): # katsoo Pelaajan statsit
     cursor = connection.cursor(dictionary=True)
@@ -69,8 +75,6 @@ def stats(player_name=None): # katsoo Pelaajan statsit
     print("----------------------\n")
     return tulos
 
-
-
 def game_loop():
     print("----------------")
     print("Tervetuloa Pelaamaan")
@@ -91,11 +95,9 @@ def game_loop():
             print(f"Aloituslentokenttä: {kentta['airport_name']}")
             print(f"Tunnus: {kentta['ident']}")
             print(f"Maa: {kentta['country_name']} ({kentta['iso_country']})")
-            print()
             print("Akku: 100%")
             print("Pisteet: 0")
             print("==============================\n")
-        else:
             while True:
                 vaihto_ehdot = random_airport(10)
                 num = 1
@@ -108,8 +110,14 @@ def game_loop():
                 valittu_kentta = vaihto_ehdot[valinta - 1]
                 valittu_kentta_cordinaatit = (valittu_kentta['latitude_deg'], valittu_kentta['longitude_deg'])
                 akku = calculate_battery_usage(distance_between_airpots(current_airport(Player_name), valittu_kentta_cordinaatit))
+                nykyinen_akku = get_battery(Player_name)
+
+                if not can_fly(nykyinen_akku, akku):
+                    print(f"\nAkku ei riitä! Lento vaatii {akku:.1f}%, sinulla on {nykyinen_akku:.1f}%.")
+                    continue  # menee takaisin valintaan
+
                 update_player(valittu_kentta, Player_name, akku)
-                stats(Player_name)
+                print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.1f}%.")
 
     else:
         print("Alotuslentokenttä ei löytynyt.")
