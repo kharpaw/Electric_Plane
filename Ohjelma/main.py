@@ -34,7 +34,7 @@ def player(name, start, battery, score):
             INSERT INTO ports (game_id, airport_ident, visited)
             VALUES (%s, %s, %s)
             """
-        cursor.execute(sql_port,(game_id, start, 1))
+        cursor.execute(sql_port,(game_id, start, 0))
         connection.commit()
         cursor.close()
         return True
@@ -81,6 +81,7 @@ def game_loop():
     print("Electric Airplane")
     print("----------------\n              ")
 
+        
     Player_name = input("Syötä nimesi: ")
     start = random_airport(1)
 
@@ -98,6 +99,7 @@ def game_loop():
             print("Akku: 100%")
             print("Pisteet: 0")
             print("==============================\n")
+
             while True:
                 vaihto_ehdot = random_airport(10)
                 num = 1
@@ -113,11 +115,12 @@ def game_loop():
                 nykyinen_akku = get_battery(Player_name)
 
                 if not can_fly(nykyinen_akku, akku):
-                    print(f"\nAkku ei riitä! Lento vaatii {akku:.1f}%, sinulla on {nykyinen_akku:.1f}%.")
+                    print(f"\nAkku ei riitä! Lento vaatii {akku:.0f}%, sinulla on {nykyinen_akku:.0f}%.")
                     continue  # menee takaisin valintaan
 
                 update_player(valittu_kentta, Player_name, akku)
-                print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.1f}%.")
+                print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.0f}%.")
+                
 
     else:
         print("Alotuslentokenttä ei löytynyt.")
