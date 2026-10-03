@@ -43,25 +43,31 @@ def player(name, start, battery, score):
         return False
 
 
-def stats(player_name=None): #tällä voi hakea eri stats
+def stats(player_name=None): # katsoo Pelaajan statsit
     cursor = connection.cursor(dictionary=True)
-    if player_name:
-        sql = "SELECT game.player_name, game.current_airport, country.name AS country_name, game.battery, game.score FROM game JOIN airport ON game.current_airport = airport.ident JOIN country ON airport.iso_country = country.iso_country WHERE game.player_name = %s ORDER BY game.id DESC LIMIT 1;"
+    sql = """SELECT game.player_name, game.current_airport, airport.name AS airport_name,
+             country.name AS country_name, game.battery, game.score
+             FROM game
+             JOIN airport ON game.current_airport = airport.ident
+             JOIN country ON airport.iso_country = country.iso_country"""
+
+    if player_name: # katsoo onko pelaajan nimi annettu
+        sql += " WHERE game.player_name = %s ORDER BY game.id DESC LIMIT 1;"
         cursor.execute(sql, (player_name,))
     else:
-        sql = "SELECT game.player_name, game.current_airport, country.name AS country_name, game.battery, game.score FROM game JOIN airport ON game.current_airport = airport.ident JOIN country ON airport.iso_country = country.iso_country;"
         cursor.execute(sql)
-        tulos = cursor.fetchall()
-        cursor.close()
+
+    tulos = cursor.fetchall() 
+    cursor.close()
 
     print("\n--- PELAAJAN STATS ---")
     if tulos:
         for p in tulos:
-            print(f"Pelaaja: {p['player_name']} | Lentokenttä: {p['current_airport']} | Maa: {p['country_name']} | Akku: {p['battery']}% | Pisteet: {p['score']}")
+            print(f"Pelaaja: {p['player_name']}  Lentokenttä: {p['airport_name']} ({p['current_airport']})  Maa: {p['country_name']}  Akku: {p['battery']:.0f}%  Pisteet: {p['score']}")
     else:
         print("Tietoja ei löytynyt.")
-        print("----------------------\n")
-        return tulos
+    print("----------------------\n")
+    return tulos
 
 
 
@@ -103,7 +109,7 @@ def game_loop():
                 valittu_kentta_cordinaatit = (valittu_kentta['latitude_deg'], valittu_kentta['longitude_deg'])
                 akku = calculate_battery_usage(distance_between_airpots(current_airport(Player_name), valittu_kentta_cordinaatit))
                 update_player(valittu_kentta, Player_name, akku)
-
+                stats(Player_name)
 
     else:
         print("Alotuslentokenttä ei löytynyt.")
