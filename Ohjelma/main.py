@@ -8,7 +8,7 @@ connection.autocommit = True
 
 def random_airport(limit=1):
     cursor = connection.cursor(dictionary=True)
-    sql = """SELECT airport.ident, airport.name AS airport_name,
+    sql = """SELECT airport.ident, airport.name AS airport_name, airport.type,
     airport.iso_country, country.name AS country_name,
     latitude_deg, longitude_deg
     FROM airport JOIN country ON airport.iso_country = country.iso_country
@@ -75,6 +75,40 @@ def stats(player_name=None): # katsoo Pelaajan statsit
     print("----------------------\n")
     return tulos
 
+def has_charging(kentta):
+    return kentta['type'] in ('large_airport', 'medium_airport')
+
+def set_battery(player_name, battery):
+    cursor = connection.cursor()
+    sql = "UPDATE game SET battery = %s WHERE player_name = %s;"
+    cursor.execute(sql, (battery, player_name))
+    cursor.close()
+
+def offer_charging(player_name, kentta):
+    akku = get_battery(player_name)
+
+    if not has_charging(kentta):
+        print("Tällä kentällä ei ole latausasemaa.")
+        return
+
+    if akku >= 100:
+        print("Tällä kentällä on latausasema, mutta akku on jo täynnä.")
+        return
+
+    print("\n⚡ Tällä kentällä on latausasema!")
+    print(f"Akku: {akku:.0f}%")
+
+    while True:
+        vastaus = input("Ladataanko lentokone?\n1. Kyllä\n2. Ei\nValinta: ").strip()
+        if vastaus == "1":
+            set_battery(player_name, 100)
+            print("Akku ladattu 100%!")
+            break
+        elif vastaus == "2":
+            break
+        else:
+            print("Valitse 1 tai 2.")
+
 def game_loop():
     print("----------------")
     print("Tervetuloa Pelaamaan")
@@ -120,6 +154,7 @@ def game_loop():
 
                 update_player(valittu_kentta, Player_name, akku)
                 print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.0f}%.")
+                offer_charging(Player_name, valittu_kentta)
                 
 
     else:
