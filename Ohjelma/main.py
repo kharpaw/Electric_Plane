@@ -75,15 +75,24 @@ def stats(player_name=None): # katsoo Pelaajan statsit
     print("----------------------\n")
     return tulos
 
+#Decrese score in the database 
+
+def decrease_score(player_name):
+    cursor = connection.cursor()
+    sql = "UPDATE game SET score = score - 1 WHERE player_name = %s"
+    cursor.execute(sql, (player_name,))
+    cursor.close()
+    
 def has_charging(kentta):
-    return kentta['type'] in ('large_airport', 'medium_airport')
+    return kentta['type'] in ('large_airport', 'medium_airport', 'small_airport')
 
 def set_battery(player_name, battery):
     cursor = connection.cursor()
     sql = "UPDATE game SET battery = %s WHERE player_name = %s;"
     cursor.execute(sql, (battery, player_name))
     cursor.close()
-
+    
+ 
 def offer_charging(player_name, kentta):
     akku = get_battery(player_name)
 
@@ -96,13 +105,16 @@ def offer_charging(player_name, kentta):
         return
 
     print("\n⚡ Tällä kentällä on latausasema!")
+    print("Lataaminen maksaa 1 pisteen.")
     print(f"Akku: {akku:.0f}%")
 
     while True:
         vastaus = input("Ladataanko lentokone?\n1. Kyllä\n2. Ei\nValinta: ").strip()
         if vastaus == "1":
             set_battery(player_name, 100)
+            decrease_score(player_name)
             print("Akku ladattu 100%!")
+            print("Lataamisesta vähennettiin 1 piste.")
             break
         elif vastaus == "2":
             break
