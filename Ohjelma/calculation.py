@@ -4,8 +4,8 @@ connection = mysql_connection()
 
 
 def calculate_battery_usage(distance):
-    return distance / 100 * 1.5
-# 1.5% the plane will travel 100km 
+    return distance / 200
+# 1% the plane will travel 200km 
 
 def can_fly(battery, battery_used):
     return battery >= battery_used

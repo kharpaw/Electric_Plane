@@ -41,6 +41,7 @@ def player(name, start, battery, score):
     else:
         cursor.close()
         return False
+    
 def get_battery(player_name): # tämä näyttää pelaajan akun
     cursor = connection.cursor(dictionary=True)
     sql = "SELECT battery FROM game WHERE player_name = %s ORDER BY id DESC LIMIT 1;"
@@ -76,7 +77,6 @@ def stats(player_name=None): # katsoo Pelaajan statsit
     return tulos
 
 #Decrese score in the database 
-
 def decrease_score(player_name):
     cursor = connection.cursor()
     sql = "UPDATE game SET score = score - 1 WHERE player_name = %s"
@@ -84,7 +84,7 @@ def decrease_score(player_name):
     cursor.close()
     
 def has_charging(kentta):
-    return kentta['type'] in ('large_airport', 'medium_airport', 'small_airport')
+    return kentta['type'] in ('large_airport', 'medium_airport')
 
 def set_battery(player_name, battery):
     cursor = connection.cursor()
@@ -167,6 +167,9 @@ def game_loop():
                 update_player(valittu_kentta, Player_name, akku)
                 print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.0f}%.")
                 offer_charging(Player_name, valittu_kentta)
+                
+                
+                
                 
 
     else:
