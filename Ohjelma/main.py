@@ -121,6 +121,15 @@ def offer_charging(player_name, kentta):
         else:
             print("Valitse 1 tai 2.")
 
+
+def get_score(player_name):
+    cursor = connection.cursor(dictionary=True)
+    sql = "SELECT score FROM game WHERE player_name = %s ORDER BY id DESC LIMIT 1;"
+    cursor.execute(sql, (player_name,))
+    result = cursor.fetchone()
+    cursor.close()
+    return result['score']
+
 def game_loop():
     print("----------------")
     print("Tervetuloa Pelaamaan")
@@ -162,13 +171,20 @@ def game_loop():
 
                 if not can_fly(nykyinen_akku, akku):
                     print(f"\nAkku ei riitä! Lento vaatii {akku:.0f}%, sinulla on {nykyinen_akku:.0f}%.")
-                    continue  # menee takaisin valintaan
+                    # continue  # menee takaisin valintaan
+                    print("Game Over") # if the battery is not enough it gives game oveer and break
+                    break
 
                 update_player(valittu_kentta, Player_name, akku)
                 print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.0f}%.")
                 offer_charging(Player_name, valittu_kentta)
-                
-                
+                                
+                if get_score(Player_name) >= 10:  # if the player score 10 win the game
+                    print("\n==============================")
+                    print("       ONNEKSI OLKOON!")
+                    print("      VOITIT PELIN!")
+                    print("==============================")
+                    break
                 
                 
 
