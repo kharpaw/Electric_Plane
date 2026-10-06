@@ -140,10 +140,10 @@ def player_exists(name):
 
 def game_loop():
     print("\n\n")
-    print("=" * 50)
+    print("=" * 56)
     print("Tervetuloa pelaamaan!".center(50))
     print("ELECTRIC AIRPLANE".center(50))
-    print("=" * 50)
+    print("=" * 56)
     print("""
 Ohjaat sähkölentokonetta ja matkustat oikeiden
 lentokenttien välillä.
@@ -153,7 +153,7 @@ lentokenttien välillä.
   (maksaa 1 pisteen).
 - Tavoite: kerää 10 pistettä ennen kuin akku loppuu.
 """)
-    print("=" * 50)
+    print("=" * 56)
     while True:
         Player_name = input("Syötä nimesi: ").strip()
         if not Player_name:
@@ -197,8 +197,12 @@ lentokenttien välillä.
             hhh = (i['latitude_deg'], i['longitude_deg'])
             print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa {i['country_name']}: etäisyys {round(distance_between_airpots(current_airport(Player_name), hhh), 2)} km.")
             num += 1
-        valinta = int(input("Minkä valitset: "))
-        print("")
+        
+        valinta = int(input("\nMinkä valitset: "))
+        if valinta < 1 or valinta > num:
+            print(f"Valitse numero 1–{num - 1}.")
+            continue
+
         valittu_kentta = vaihto_ehdot[valinta - 1]
         valittu_kentta_cordinaatit = (valittu_kentta['latitude_deg'], valittu_kentta['longitude_deg'])
         akku = calculate_battery_usage(distance_between_airpots(current_airport(Player_name), valittu_kentta_cordinaatit))
