@@ -139,11 +139,21 @@ def player_exists(name):
     return len(tulos) > 0
 
 def game_loop():
-    print("----------------")
-    print("Tervetuloa Pelaamaan")
-    print("Electric Airplane")
-    print("----------------")
+    print("\n\n")
+    print("=" * 50)
+    print("Tervetuloa pelaamaan!".center(50))
+    print("ELECTRIC AIRPLANE".center(50))
+    print("=" * 50)
+    print("""
+Ohjaat sähkölentokonetta ja matkustat oikeiden
+lentokenttien välillä.
 
+- Akku on rajallinen, joten suunnittele lennot huolella.
+- Suurilla ja keskikokoisilla kentillä voit ladata akun
+  (maksaa 1 pisteen).
+- Tavoite: kerää 10 pistettä ennen kuin akku loppuu.
+""")
+    print("=" * 50)
     while True:
         Player_name = input("Syötä nimesi: ").strip()
         if not Player_name:
@@ -167,16 +177,16 @@ def game_loop():
         kentta = start[0]
         player(Player_name, kentta['ident'], 100, 0)
 
-        print("\n==============================")
-        print("         PELI ALKAA!")
-        print("==============================")
+        print("=" * 50)
+        print("PELI ALKAA!".center(50))
+        print("=" * 50)
         print(f"Pelaaja: {Player_name}")
         print(f"Aloituslentokenttä: {kentta['airport_name']}")
         print(f"Tunnus: {kentta['ident']}")
         print(f"Maa: {kentta['country_name']} ({kentta['iso_country']})")
         print("Akku: 100%")
         print("Pisteet: 0")
-        print("==============================\n")
+        print("=" * 50)
         break
 
     while True:
@@ -188,27 +198,30 @@ def game_loop():
             print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa {i['country_name']}: etäisyys {round(distance_between_airpots(current_airport(Player_name), hhh), 2)} km.")
             num += 1
         valinta = int(input("Minkä valitset: "))
+        print("")
         valittu_kentta = vaihto_ehdot[valinta - 1]
         valittu_kentta_cordinaatit = (valittu_kentta['latitude_deg'], valittu_kentta['longitude_deg'])
         akku = calculate_battery_usage(distance_between_airpots(current_airport(Player_name), valittu_kentta_cordinaatit))
         nykyinen_akku = get_battery(Player_name)
         if not can_fly(nykyinen_akku, akku):
-            print(f"\nAkku ei riitä! Lento vaatii {akku:.0f}%, sinulla on {nykyinen_akku:.0f}%.")
+            print(f"Akku ei riitä! Lento vaatii {akku:.0f}%, sinulla on {nykyinen_akku:.0f}%.")
             print("Game Over") # if the battery is not enough it gives game oveer and break
             break
 
         update_player(valittu_kentta, Player_name, akku)
-        print("==============================")
-        print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.0f}%.")
+        print("=" * 50)
+        print(f"Lensit kentälle {valittu_kentta['airport_name']}\nAkkua kului {akku:.0f}%")
         print(f"Pisteet tällä hetkellä: {get_score(Player_name)}")
         print(f"Akku tällä hetkellä: {get_battery(Player_name)}")
         offer_charging(Player_name, valittu_kentta)
-        print("==============================")
+        print("=" * 50)
+
 
         if get_score(Player_name) >= 10: # if the player score 10 win the game
-            print("\n==============================")
-            print("       ONNEKSI OLKOON!")
-            print("      VOITIT PELIN!")
-            print("==============================")
+            print("=" * 50)
+            print("ONNEKSI OLKOON!".center(50))
+            print("VOITIT PELIN!".center(50))
+            print("=" * 50)
+
             break
 game_loop()
