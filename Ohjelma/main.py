@@ -73,7 +73,7 @@ def stats(player_name=None): # katsoo Pelaajan statsit
             print(f"Pelaaja: {p['player_name']}  Lentokenttä: {p['airport_name']} ({p['current_airport']})  Maa: {p['country_name']}  Akku: {p['battery']:.0f}%  Pisteet: {p['score']}")
     else:
         print("Tietoja ei löytynyt.")
-    print("----------------------\n")
+    print("----------------------")
     return tulos
 
 #Decrese score in the database 
@@ -130,65 +130,85 @@ def get_score(player_name):
     cursor.close()
     return result['score']
 
+def player_exists(name):
+    cursor = connection.cursor()
+    sql = "SELECT id FROM game WHERE player_name = %s;"
+    cursor.execute(sql, (name,))
+    tulos = cursor.fetchall()
+    cursor.close()
+    return len(tulos) > 0
+
 def game_loop():
     print("----------------")
     print("Tervetuloa Pelaamaan")
     print("Electric Airplane")
-    print("----------------\n              ")
+    print("----------------")
 
-        
-    Player_name = input("Syötä nimesi: ")
-    start = random_airport(1)
+    while True:
+        Player_name = input("Syötä nimesi: ").strip()
+        if not Player_name:
+            print("Nimi ei voi olla tyhjä.")
+            continue
 
-    if start:
+        if player_exists(Player_name):
+            print(f"\nPelaaja '{Player_name}' löytyi jo.")
+            vastaus = input("1. Jatka vanhaa peliä\n2. Valitse toinen nimi\nValinta: ").strip()
+            if vastaus == "1":
+                print("\nJatketaan peliä!")
+                stats(Player_name)
+                break
+            else:
+                continue
+
+        start = random_airport(1)
+        if not start:
+            print("Aloituslentokenttää ei löytynyt.")
+            return
         kentta = start[0]
-        if player(Player_name, kentta['ident'], 100, 0):
+        player(Player_name, kentta['ident'], 100, 0)
+
+        print("\n==============================")
+        print("         PELI ALKAA!")
+        print("==============================")
+        print(f"Pelaaja: {Player_name}")
+        print(f"Aloituslentokenttä: {kentta['airport_name']}")
+        print(f"Tunnus: {kentta['ident']}")
+        print(f"Maa: {kentta['country_name']} ({kentta['iso_country']})")
+        print("Akku: 100%")
+        print("Pisteet: 0")
+        print("==============================\n")
+        break
+
+    while True:
+        vaihto_ehdot = random_airport(10)
+        num = 1
+        print("\nValitse lentokenttä.\n")
+        for i in vaihto_ehdot:
+            hhh = (i['latitude_deg'], i['longitude_deg'])
+            print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa {i['country_name']}: etäisyys {round(distance_between_airpots(current_airport(Player_name), hhh), 2)} km.")
+            num += 1
+        valinta = int(input("Minkä valitset: "))
+        valittu_kentta = vaihto_ehdot[valinta - 1]
+        valittu_kentta_cordinaatit = (valittu_kentta['latitude_deg'], valittu_kentta['longitude_deg'])
+        akku = calculate_battery_usage(distance_between_airpots(current_airport(Player_name), valittu_kentta_cordinaatit))
+        nykyinen_akku = get_battery(Player_name)
+        if not can_fly(nykyinen_akku, akku):
+            print(f"\nAkku ei riitä! Lento vaatii {akku:.0f}%, sinulla on {nykyinen_akku:.0f}%.")
+            print("Game Over") # if the battery is not enough it gives game oveer and break
+            break
+
+        update_player(valittu_kentta, Player_name, akku)
+        print("==============================")
+        print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.0f}%.")
+        print(f"Pisteet tällä hetkellä: {get_score(Player_name)}")
+        print(f"Akku tällä hetkellä: {get_battery(Player_name)}")
+        offer_charging(Player_name, valittu_kentta)
+        print("==============================")
+
+        if get_score(Player_name) >= 10: # if the player score 10 win the game
             print("\n==============================")
-            print("         PELI ALKAA!")
+            print("       ONNEKSI OLKOON!")
+            print("      VOITIT PELIN!")
             print("==============================")
-            print(f"Pelaaja: {Player_name}")
-            print()
-            print(f"Aloituslentokenttä: {kentta['airport_name']}")
-            print(f"Tunnus: {kentta['ident']}")
-            print(f"Maa: {kentta['country_name']} ({kentta['iso_country']})")
-            print("Akku: 100%")
-            print("Pisteet: 0")
-            print("==============================\n")
-
-            while True:
-                vaihto_ehdot = random_airport(10)
-                num = 1
-                print("\nValitse lentokenttä.\n")
-                for i in vaihto_ehdot:
-                    hhh = (i['latitude_deg'], i['longitude_deg'])
-                    print(f"{num} Kenttä {i['airport_name']} ({i['ident']}), Maa{i['country_name']}: etäisyys {round(distance_between_airpots(current_airport(Player_name), hhh), 2)} km.")
-                    num += 1
-                valinta = int(input("\nMinkä valitset: "))
-                valittu_kentta = vaihto_ehdot[valinta - 1]
-                valittu_kentta_cordinaatit = (valittu_kentta['latitude_deg'], valittu_kentta['longitude_deg'])
-                akku = calculate_battery_usage(distance_between_airpots(current_airport(Player_name), valittu_kentta_cordinaatit))
-                nykyinen_akku = get_battery(Player_name)
-
-                if not can_fly(nykyinen_akku, akku):
-                    print(f"\nAkku ei riitä! Lento vaatii {akku:.0f}%, sinulla on {nykyinen_akku:.0f}%.")
-                    # continue  # menee takaisin valintaan
-                    print("Game Over") # if the battery is not enough it gives game oveer and break
-                    break
-
-                update_player(valittu_kentta, Player_name, akku)
-                print(f"\nLensit kentälle {valittu_kentta['airport_name']}. Akkua kului {akku:.0f}%.")
-                offer_charging(Player_name, valittu_kentta)
-                                
-                if get_score(Player_name) >= 10:  # if the player score 10 win the game
-                    print("\n==============================")
-                    print("       ONNEKSI OLKOON!")
-                    print("      VOITIT PELIN!")
-                    print("==============================")
-                    break
-                
-                
-
-    else:
-        print("Alotuslentokenttä ei löytynyt.")
-
+            break
 game_loop()
