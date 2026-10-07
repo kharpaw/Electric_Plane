@@ -3,7 +3,9 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-
+#########################################
+#            Database yhteys            #
+#########################################
 def mysql_connection():
     try:
         connection = mysql.connector.connect(

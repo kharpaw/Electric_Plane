@@ -5,7 +5,9 @@ from update_database import update_player
 
 connection = mysql_connection()
 connection.autocommit = True 
-
+#########################################
+#         Arpoo random airport          #
+#########################################
 def random_airport(limit=1):
     cursor = connection.cursor(dictionary=True)
     sql = """SELECT airport.ident, airport.name AS airport_name, airport.type,
@@ -19,7 +21,9 @@ def random_airport(limit=1):
     cursor.close()
     return tulos
 
-
+#########################################
+#        Hakeee pelaaja tiedot          #
+#########################################
 def player(name, start, battery, score):
     cursor = connection.cursor(dictionary=True) # tällä pystyy luoda pelaajan ja muuttaa sen aloitus arvoja
     sql1 = f"select * from game where player_name = '{name}';"
@@ -41,7 +45,9 @@ def player(name, start, battery, score):
     else:
         cursor.close()
         return False
-    
+#########################################
+#        Näyttää pelaajan akun          #
+#########################################
 def get_battery(player_name): # tämä näyttää pelaajan akun
     cursor = connection.cursor(dictionary=True)
     sql = "SELECT battery FROM game WHERE player_name = %s ORDER BY id DESC LIMIT 1;"
@@ -49,7 +55,9 @@ def get_battery(player_name): # tämä näyttää pelaajan akun
     tulos = cursor.fetchone()
     cursor.close()
     return tulos['battery']
-
+#########################################
+#        Hakee pelaajan tiedot          #
+#########################################
 def stats(player_name=None): # katsoo Pelaajan statsit
     cursor = connection.cursor(dictionary=True)
     sql = """SELECT game.player_name, game.current_airport, airport.name AS airport_name,
@@ -76,23 +84,31 @@ def stats(player_name=None): # katsoo Pelaajan statsit
     print("----------------------")
     return tulos
 
-#Decrese score in the database 
+#########################################
+#   Muutaa pelaajan pistettä alas -1    #
+#########################################
 def decrease_score(player_name):
     cursor = connection.cursor()
     sql = "UPDATE game SET score = score - 1 WHERE player_name = %s"
     cursor.execute(sql, (player_name,))
     cursor.close()
-    
+####################################################
+# Kattoo minkä kokoisissa lentokentissä voi lataa  #
+####################################################
 def has_charging(kentta):
     return kentta['type'] in ('large_airport', 'medium_airport')
-
+#########################################
+#     PÄivittäää tän hetkisen akun     #
+#########################################
 def set_battery(player_name, battery):
     cursor = connection.cursor()
     sql = "UPDATE game SET battery = %s WHERE player_name = %s;"
     cursor.execute(sql, (battery, player_name))
     cursor.close()
     
- 
+#############################################
+#   Kysyyy pelaajalta haluuko lataa akua    #
+#############################################
 def offer_charging(player_name, kentta):
     akku = get_battery(player_name)
 
@@ -120,8 +136,9 @@ def offer_charging(player_name, kentta):
             break
         else:
             print("Valitse 1 tai 2.")
-
-
+###########################################
+#  Hakee peljaan tän hekisen piste määrän #
+###########################################
 def get_score(player_name):
     cursor = connection.cursor(dictionary=True)
     sql = "SELECT score FROM game WHERE player_name = %s ORDER BY id DESC LIMIT 1;"
@@ -129,7 +146,9 @@ def get_score(player_name):
     result = cursor.fetchone()
     cursor.close()
     return result['score']
-
+#########################################
+#      kattoo onko pelaaja olemassa     #
+#########################################
 def player_exists(name):
     cursor = connection.cursor()
     sql = "SELECT id FROM game WHERE player_name = %s;"
@@ -137,7 +156,9 @@ def player_exists(name):
     tulos = cursor.fetchall()
     cursor.close()
     return len(tulos) > 0
-
+#########################################
+#              Pää ohjema               #
+#########################################
 def game_loop():
     print("\n\n")
     print("=" * 56)

@@ -2,6 +2,9 @@ from database import mysql_connection
 from geopy.distance import geodesic
 connection = mysql_connection()
 
+#############################################
+#    Katoo peljonko akkua kuluu matakasta   #
+#############################################
 
 def calculate_battery_usage(distance):
     return distance / 200
