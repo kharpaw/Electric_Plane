@@ -213,14 +213,8 @@ lentokenttien välillä.
             break
 
         update_player(valittu_kentta, Player_name, akku)
-        print("=" * 50)
-        print(f"Lensit kentälle {valittu_kentta['airport_name']}\nAkkua kului {akku:.0f}%")
-        print(f"Pisteet tällä hetkellä: {get_score(Player_name)}")
-        print(f"Akku tällä hetkellä: {get_battery(Player_name)}")
-        offer_charging(Player_name, valittu_kentta)
-        print("=" * 50)
 
-
+        
         if get_score(Player_name) >= 10: # if the player score 10 win the game
             print("=" * 50)
             print("ONNEKSI OLKOON!".center(50))
@@ -228,4 +222,13 @@ lentokenttien välillä.
             print("=" * 50)
 
             break
+        else:
+            print("=" * 50)
+            print(f"Lensit kentälle {valittu_kentta['airport_name']}\nAkkua kului {akku:.0f}%")
+            print(f"Pisteet tällä hetkellä: {get_score(Player_name)}")
+            print(f"Akku tällä hetkellä: {get_battery(Player_name)}")
+            offer_charging(Player_name, valittu_kentta)
+            print("=" * 50)
+
+
 game_loop()
