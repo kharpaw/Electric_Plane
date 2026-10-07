@@ -72,9 +72,9 @@ The database contains information related to the game and real airports.
 
 Airport information includes data such as:
 
-- Airport name
+- Airport 
 - Country
-- Airport coordinates
-- Airport identifier
+- Ports
+- Game
 
 The database is used to store and retrieve information needed during the game.
